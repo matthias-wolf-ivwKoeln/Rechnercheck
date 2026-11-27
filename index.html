@@ -10,17 +10,17 @@
 /* Layout: eine ruhige Lesespalte (72ch) im TH-Köln-Design, breite Tabelle und Diagramm brechen auf volle Breite aus. */
 :root{
   --bg:#ffffff; --fg:#232326; --muted:#5a5955; --line:#e3e1dc; --surface:#f6f5f2; --surface2:#edebe6;
-  --accent:#c00009; --th-red:#aa0f1f; --th-orange:#d7471f; --th-lila:#901b6e;
+  --accent:#c00009; --on-accent:#ffffff; --th-red:#aa0f1f; --th-orange:#d7471f; --th-lila:#901b6e;
   --dot-ja:#c00009; --dot-teil:#b5583a; --dot-nein:#a8a59f; --bar-ref:#e9c9c6;
   --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#17171a; --fg:#ecebe7; --muted:#b3b1ab; --line:#33333a; --surface:#1f1f24; --surface2:#2a2a30;
-  --accent:#ff6b6f; --th-red:#d13a48; --th-orange:#e0623c; --th-lila:#b04b93;
+  --accent:#ff6b6f; --on-accent:#17171a; --th-red:#d13a48; --th-orange:#e0623c; --th-lila:#b04b93;
   --dot-ja:#ff6b6f; --dot-teil:#e08a6a; --dot-nein:#6d6b66; --bar-ref:#4a2a2c; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#17171a; --fg:#ecebe7; --muted:#b3b1ab; --line:#33333a; --surface:#1f1f24; --surface2:#2a2a30;
-  --accent:#ff6b6f; --th-red:#d13a48; --th-orange:#e0623c; --th-lila:#b04b93;
+  --accent:#ff6b6f; --on-accent:#17171a; --th-red:#d13a48; --th-orange:#e0623c; --th-lila:#b04b93;
   --dot-ja:#ff6b6f; --dot-teil:#e08a6a; --dot-nein:#6d6b66; --bar-ref:#4a2a2c; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -29,24 +29,36 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 .bars .r{background:var(--th-red)}.bars .o{background:var(--th-orange)}.bars .l{background:var(--th-lila)}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .prose{max-width:72ch}
-header.top{padding-block:40px 28px;border-bottom:1px solid var(--line)}
+header.top{padding-block:32px 24px;border-bottom:1px solid var(--line)}
 .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 14px}
 h1{font-size:clamp(30px,4.6vw,44px);line-height:1.12;margin:0 0 10px;text-wrap:balance;font-weight:700}
 .sub{font-size:clamp(18px,2.2vw,22px);color:var(--muted);margin:0 0 22px;text-wrap:balance}
 .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted)}
 .meta b{color:var(--fg);font-weight:700}
-nav.toc{border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav.toc{border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:6}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-nav.toc .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding-block:10px;font-size:14px;scrollbar-width:thin}
-nav.toc a{color:var(--fg);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;padding:2px 0}
-nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
-section{padding-block:40px;border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;align-items:center;gap:12px;min-height:48px;font-size:14px}
+nav.toc .links{display:flex;gap:20px;flex:1;min-width:0;overflow-x:auto;padding:10px 28px 10px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+nav.toc .links::-webkit-scrollbar{display:none}
+nav.toc a{color:var(--muted);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;padding:2px 0}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+nav.toc a[aria-current="true"]{color:var(--fg);border-color:var(--accent)}
+.theme{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.theme:hover{border-color:var(--muted)}
+.theme:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.theme svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun,.theme[data-d="1"] .moon{display:none}
+.theme[data-d="1"] .sun{display:inline}
+section{padding-block:clamp(36px,5vw,56px);border-bottom:1px solid var(--line);scroll-margin-top:calc(48px + env(safe-area-inset-top,0px))}
+#matrix{padding-top:28px}
 h2{font-size:clamp(24px,3vw,30px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
 h3{font-size:19px;margin:28px 0 8px}
 .lead{font-size:19px;color:var(--muted);margin:0 0 22px;max-width:72ch}
 p{margin:0 0 14px}
 a{color:var(--accent)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 48px;align-items:start}
+.split .box{margin:0}
 .tile{background:var(--surface);padding:16px 16px 14px;border-top:3px solid var(--accent)}
 .tile .n{font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .tile .l{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.35}
@@ -54,15 +66,19 @@ a{color:var(--accent)}
 .box h3{margin-top:0}
 ol.q{margin:0;padding-left:1.2em}
 ol.q li{margin-bottom:8px}
-.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:22px}
-.crit div{padding:16px 18px;border:1px solid var(--line);min-width:0}
-.crit .num{font-size:13px;letter-spacing:.1em;color:var(--accent);font-weight:700}
-.crit b{display:block;margin:4px 0 6px;font-size:17px}
-.crit p{margin:0;font-size:15px;color:var(--muted)}
+.crit{columns:2 340px;column-gap:48px;margin-top:22px}
+.crit div{break-inside:avoid;display:grid;grid-template-columns:2.4em minmax(0,1fr);padding:14px 10px 14px 0;border-top:1px solid var(--line);scroll-margin-top:calc(60px + env(safe-area-inset-top,0px))}
+.crit div:target{background:var(--surface)}
+.crit .num{grid-row:1 / span 2;font-size:20px;line-height:1.3;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.crit b{display:block;margin:0 0 4px;font-size:17px}
+.crit p{grid-column:2;margin:0;font-size:15px;color:var(--muted)}
 .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:18px 0 12px;font-size:14px}
 .controls label{display:flex;align-items:center;gap:6px}
 .controls input,.controls select,.controls button{font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:4px}
-.controls button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.controls button{cursor:pointer}
+.controls input{min-width:210px}
+.controls .cnt{color:var(--muted);margin-left:auto}
+.controls button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .controls button:focus-visible,.controls input:focus-visible,.controls select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tablewrap{overflow-x:auto;border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -76,12 +92,25 @@ tbody tr:hover td{background:var(--surface)}
 .dot.j{background:var(--dot-ja)}
 .dot.t{background:transparent;border:2.5px solid var(--dot-teil)}
 .dot.n{width:14px;height:3px;border-radius:0;background:var(--dot-nein);vertical-align:3px}
-td.score{font-weight:700;text-align:right;padding-right:14px}
+td.score{font-weight:700;text-align:right;padding-right:14px;white-space:nowrap}
 td.score small{color:var(--muted);font-weight:400}
 .notebtn{all:unset;cursor:pointer;border-bottom:1px dotted var(--muted);font-weight:700}
 .notebtn:focus-visible{outline:2px solid var(--accent)}
-tr.note td{text-align:left;font-size:13px;color:var(--muted);background:var(--surface);padding:8px 14px 10px}
+.notebtn::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);vertical-align:3px}
+.notebtn[aria-expanded="true"]::after{transform:rotate(-135deg);vertical-align:0}
+tr.note td{text-align:left;font-size:14px;font-weight:400;white-space:normal;color:var(--muted);background:var(--surface);padding:8px 14px 12px}
+tr.note td div{position:sticky;left:14px;max-width:min(84ch,calc(100vw - 64px))}
+#mt .nm{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+#mt thead th{box-shadow:inset 0 -1px 0 var(--line)}
+#mt thead .nm{z-index:3;background:var(--surface);box-shadow:inset 0 -1px 0 var(--line),1px 0 0 var(--line)}
+#mt tbody tr:hover .nm{background:var(--surface)}
+#mt thead th a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}
+#mt thead th a:hover,#mt thead th a:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 36px;margin:22px 0 0;font-size:14px;line-height:1.45}
+.cols dt{font-weight:700}
+.cols dd{margin:0;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted);margin:10px 0 0}
+#legend{margin:0 0 10px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .chart{margin:22px 0 6px;max-width:900px}
 .row{display:grid;grid-template-columns:minmax(200px,1.4fr) 2fr 70px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
@@ -98,9 +127,9 @@ tr.note td{text-align:left;font-size:13px;color:var(--muted);background:var(--su
 .card h3{margin-top:0;font-size:18px}
 .card p{font-size:15px}
 .card p:last-child{margin:0}
-ul.err{padding-left:1.1em;max-width:80ch}
-ul.err li{margin-bottom:10px}
-ul.err b{color:var(--fg)}
+ul.err{list-style:none;padding:0;margin:0;max-width:80ch}
+ul.err li{padding:14px 0;border-top:1px solid var(--line)}
+ul.err b{display:block;color:var(--fg);margin-bottom:2px}
 .small{font-size:14px;color:var(--muted)}
 table.plain{min-width:0;font-size:14px;max-width:900px}
 table.plain td,table.plain th{text-align:right;padding:6px 10px}
@@ -114,12 +143,17 @@ footer .logos img{height:44px;width:auto;max-width:100%}
 footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0 0 18px;color:var(--fg)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) footer .logos img{background:#fff;padding:6px 10px;border-radius:3px}}
 :root[data-theme="dark"] footer .logos img{background:#fff;padding:6px 10px;border-radius:3px}
-@media (max-width:600px){.row{grid-template-columns:1fr;gap:4px}.row .val{text-align:left}.tile .n{font-size:32px}}
-@media (prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+@media (max-width:600px){.row{grid-template-columns:1fr;gap:4px}.row .val{text-align:left}.tile .n{font-size:30px}.theme span{display:none}.theme{padding:6px 8px}.controls .cnt{margin-left:0}}
+@media (max-width:720px){#mt{min-width:600px;font-size:13px}#mt th:nth-child(2),#mt td:nth-child(2){display:none}#mt .nm{min-width:150px;max-width:170px}#mt tbody .nm{white-space:normal;overflow-wrap:break-word}}
+@media (min-width:720px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:980px){.split{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+  .tablewrap.mx{overflow:visible}#mt thead th{top:calc(49px + env(safe-area-inset-top,0px));z-index:2}#mt thead .nm{z-index:3}}
+@media (prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}html{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
 
+<script>try{var t=localStorage.getItem("rc-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 
 <div class="bars" aria-hidden="true"><span class="r"></span><span class="o"></span><span class="l"></span></div>
 
@@ -135,8 +169,59 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
 </div></header>
 
 <nav class="toc" aria-label="Inhalt"><div class="wrap">
-  <a href="#befund">Befund</a><a href="#kriterien">Elf Kriterien</a><a href="#matrix">Prüfmatrix</a><a href="#steuersatz">Steuersatz im Alter</a><a href="#fallstudien">Fallstudien</a><a href="#fehler">Fehlerkatalog</a><a href="#referenz">Referenz</a><a href="#empfehlungen">Empfehlungen</a><a href="#methode">Methode</a>
+  <div class="links"><a href="#matrix">Prüfmatrix</a><a href="#befund">Befund</a><a href="#kriterien">Elf Kriterien</a><a href="#steuersatz">Steuersatz im Alter</a><a href="#fallstudien">Fallstudien</a><a href="#fehler">Fehlerkatalog</a><a href="#referenz">Referenz</a><a href="#empfehlungen">Empfehlungen</a><a href="#methode">Methode</a></div>
+  <button type="button" class="theme" id="theme" aria-label="Dunkles Design einschalten"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Dunkel</span></button>
 </div></nav>
+
+<section id="matrix"><div class="wrap">
+  <h2>Die Prüfmatrix</h2>
+  <p class="lead">Alle Vollrechner, deren Rechenweg sich prüfen ließ, geprüft an neun Punkten. Ein Klick auf einen Namen mit Pfeil zeigt die Anmerkung zum Rechner, ein Klick auf eine Spaltenüberschrift das Kriterium dahinter.</p>
+  <div class="controls">
+    <label for="q">Suche <input id="q" type="search" placeholder="Rechner oder Betreiber" autocomplete="off"></label>
+    <label for="art">Art <select id="art"><option value="">alle</option><option>Medium</option><option>Portal / Ratgeber</option><option>Anbieter / Vermittler</option><option>Blog / Privat</option></select></label>
+    <span>Sortierung:</span>
+    <button type="button" id="s-score" aria-pressed="true">Nach Erfüllungsgrad</button>
+    <button type="button" id="s-name" aria-pressed="false">Alphabetisch</button>
+    <span class="cnt" id="cnt" aria-live="polite"></span>
+  </div>
+  <div class="legend" id="legend">
+    <span><i class="dot j"></i> erfüllt</span>
+    <span><i class="dot t"></i> teilweise erfüllt oder nicht dokumentiert</span>
+    <span><i class="dot n"></i> nicht erfüllt</span>
+    <span>Spalte „erfüllt“: ● zählt voll, ○ halb, von neun Punkten</span>
+  </div>
+  <div class="tablewrap mx">
+  <table id="mt" aria-describedby="legend">
+    <thead><tr>
+      <th class="nm">Rechner</th><th>Art</th>
+      <th><a href="#k5" title="Kriterium 5">Tarif im Alter</a></th>
+      <th><a href="#k2" title="Kriterium 2">Günstiger&shy;prüfung nach Tarif</a></th>
+      <th><a href="#k4" title="Kriterium 4">Netto&shy;aufwand</a></th>
+      <th><a href="#k6" title="Kriterium 6">Vorab&shy;pauschale</a></th>
+      <th><a href="#k3" title="Kriterium 3">Kinder&shy;zulage bis 25</a></th>
+      <th><a href="#k7" title="Kriterium 7">Kosten getrennt</a></th>
+      <th><a href="#k10" title="Kriterium 10">EFQ</a></th>
+      <th>Doku</th>
+      <th><a href="#k11" title="Kriterium 11">Frei</a></th>
+      <th>erfüllt</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <dl class="cols">
+    <div><dt>Tarif im Alter</dt><dd>Steuer nach Tarif auf Rente plus Auszahlung, kein Pauschalsatz (Kriterium 5).</dd></div>
+    <div><dt>Günstigerprüfung nach Tarif</dt><dd>Steuervorteil aus dem Tarif, nicht aus einem pauschalen Grenzsteuersatz (Kriterium 2).</dd></div>
+    <div><dt>Nettoaufwand</dt><dd>Steuererstattung im Vergleich berücksichtigt, reinvestiert oder Beitrag gemindert (Kriterium 4).</dd></div>
+    <div><dt>Vorabpauschale</dt><dd>Im ETF-Sparplan mit dem Basiszins gerechnet (Kriterium 6).</dd></div>
+    <div><dt>Kinderzulage bis 25</dt><dd>Bis zum Ende des Kindergelds, nicht nur bis 18 (Kriterium 3).</dd></div>
+    <div><dt>Kosten getrennt</dt><dd>Kosten beider Wege einstellbar und realistisch vorbelegt (Kriterium 7).</dd></div>
+    <div><dt>EFQ</dt><dd>Nettovorteil als Rendite nach Steuern ausgewiesen (Kriterium 10).</dd></div>
+    <div><dt>Doku</dt><dd>Methodik öffentlich dokumentiert.</dd></div>
+    <div><dt>Frei</dt><dd>Individuelle Eingaben ohne Bezahlschranke (Kriterium 11).</dd></div>
+  </dl>
+  <p class="small" style="margin-top:18px;max-width:80ch">Die neun Spalten bilden acht der <a href="#kriterien">elf Kriterien</a> ab, dazu die öffentliche Dokumentation der Methodik. Zulagenrecht (1) und Auszahlphase (8) erfüllen fast alle Vollrechner, Verstöße gegen den Nettovergleich (9) stehen im <a href="#fehler">Fehlerkatalog</a>. Zuordnung der Art grob nach Betreiber. Die Einordnung folgt im <a href="#befund">Befund</a>.</p>
+  <p class="small" style="max-width:80ch"><b>Auswahl:</b> alle Vollrechner aus Gruppe A (siehe <a href="#methode">Methode</a>), deren Rechenweg sich aus Seite, Dokumentation oder ausgeliefertem Code prüfen ließ, dazu der Förderrechner der SZ als Fallstudie. Nicht prüfbar waren pav-simulation.de (Rechenkern auf dem Server, Methodik nicht veröffentlicht) und der Rechner der apoBank (nur über einen Anzeigenlink erreichbar). Stand 9. bis 20. November 2026, sieben Rechner am 27. November 2026 nachgetragen; spätere Nachbesserungen sind noch nicht erfasst.</p>
+</div></section>
 
 <section id="befund"><div class="wrap">
   <h2>Der Befund</h2>
@@ -144,11 +229,12 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
   <div class="tiles">
     <div class="tile"><div class="n">60</div><div class="l">Rechner erfasst, von Medien, Portalen, Vermittlern und Anbietern</div></div>
     <div class="tile"><div class="n">34</div><div class="l">Vollrechner mit Auszahlphase und ETF-Vergleich</div></div>
-    <div class="tile"><div class="n">12</div><div class="l">davon besteuern die Rente im Alter nach Tarif</div></div>
+    <div class="tile"><div class="n">11</div><div class="l">davon besteuern die Rente im Alter nach Tarif</div></div>
     <div class="tile"><div class="n">1</div><div class="l">weist den Nettovorteil der Förderung als Rendite aus</div></div>
     <div class="tile"><div class="n">5</div><div class="l">Rechenkerne nachgebaut, alle Beispiele exakt reproduziert</div></div>
     <div class="tile"><div class="n">6 bis 79 %</div><div class="l">ausgewiesener „Vorteil“ des Depots für vergleichbare Haushalte</div></div>
   </div>
+  <div class="split">
   <div class="prose">
   <p>Die folgenreichste Annahme ist der Steuersatz im Alter. Wer die Depotrente pauschal mit 15 oder 20 Prozent besteuert, verwechselt den Durchschnittssteuersatz eines Rentners mit dem Satz auf zusätzliches Einkommen. Die Depotrente kommt oben auf die gesetzliche Rente, und dort gilt der Grenzsatz. Mit dieser einen Korrektur schrumpft im bekanntesten Beispiel der Vorsprung des Depots von 44 auf 24 Prozent, und die Kostengrenze, bis zu der sich das Depot lohnt, von 2,1 auf 1,3 Prozent. Für ein Standarddepot am Kostendeckel von 1,0 Prozent ist das der Unterschied zwischen „lohnt sich“ und „zehrt die Förderung weitgehend auf“.</p>
   <p>Die zweite Annahme mit Hebel ist die Steuererstattung. Bleibt sie im Vergleich unberücksichtigt, wird der Vorteil des Depots unterschätzt und vom Einkommen unabhängig. Wird umgekehrt das Bruttokapital des Depots gegen das Nettokapital des ETF gestellt, erscheinen 79 Prozent „Vorteil“.</p>
@@ -161,23 +247,24 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
       <li><b>Welche Kosten sind für beide Wege voreingestellt?</b> Ein Prozent für das Depot und 0,2 bis 0,3 Prozent für den ETF zeigt nicht die Förderung, sondern den Kostenunterschied.</li>
     </ol>
   </div>
+  </div>
 </div></section>
 
 <section id="kriterien"><div class="wrap">
   <h2>Elf Kriterien</h2>
   <p class="lead">Die Frage „Depot oder ETF?“ ist eine Frage nach der Rente nach Steuern bei gleichem Konsumverzicht heute. Aus der Fördersystematik folgt, was ein Rechner dafür leisten muss.</p>
   <div class="crit">
-    <div><span class="num">1</span><b>Zulagen nach neuem Recht</b><p>50 und 25 Cent je Euro, Mindestbeitrag 120 Euro, Kinderzulage 100 Prozent der Beiträge bis 300 Euro je Kind, Berufseinsteigerbonus 200 Euro.</p></div>
-    <div><span class="num">2</span><b>Günstigerprüfung nach Tarif</b><p>Steuervorteil als Differenz der tariflichen Steuer mit und ohne Sonderausgabenabzug, abzüglich Zulage. Ein pauschaler Grenzsteuersatz überzeichnet ihn an den Tarifknicken und bei Splitting.</p></div>
-    <div><span class="num">3</span><b>Kinderzulage bis zum Ende des Kindergelds</b><p>Sie endet nicht mit 18, sondern in der Regel mit 25 (§ 85 EStG in Verbindung mit § 32 Abs. 4 EStG).</p></div>
-    <div><span class="num">4</span><b>Gleicher Nettoaufwand</b><p>Die Steuererstattung ist ein Rückfluss an den Depotsparer: reinvestieren oder den ETF-Beitrag um die Erstattung mindern. Gleicher Bruttobeitrag unterschätzt das Depot.</p></div>
-    <div><span class="num">5</span><b>Steuer im Alter nach Tarif auf Rente plus Auszahlung</b><p>Maßgeblich ist die Mehrsteuer, also Steuer mit Depot minus Steuer ohne Depot, nicht ein Durchschnittssatz. Ab Rentenbeginn 2058 ist die gesetzliche Rente voll steuerpflichtig.</p></div>
-    <div><span class="num">6</span><b>ETF-Besteuerung vollständig</b><p>Vorabpauschale mit dem Basiszins des Jahres (2026: 3,20 Prozent), Teilfreistellung 30 Prozent, Abgeltungsteuer mit Soli, Sparer-Pauschbetrag mit Angabe, ob frei oder verbraucht.</p></div>
-    <div><span class="num">7</span><b>Kosten beider Wege getrennt und realistisch</b><p>Standarddepot gedeckelt auf 1,0 Prozent, Neobroker null bis 0,3, ETF-Sparplan 0,1 bis 0,3 Prozent. Voreinstellungen legen sonst das Ergebnis fest.</p></div>
-    <div><span class="num">8</span><b>Auszahlphase korrekt</b><p>Auszahlplan nach § 1 AltZertG oder Leibrente mit marktüblichem Rentenfaktor, Verzinsung dem Risiko entsprechend und für beide Wege gleich.</p></div>
-    <div><span class="num">9</span><b>Netto vergleichen</b><p>Rente nach Steuern gegen Rente nach Steuern, nicht Bruttokapital des Depots gegen Nettokapital des ETF.</p></div>
-    <div><span class="num">10</span><b>Nettovorteil als Rendite ausweisen</b><p>Die effektive Förderquote (EFQ): Differenz der internen Renditen nach Steuern zwischen gefördertem Depot und demselben Sparplan ohne Förderung bei gleichen Kosten, in Prozentpunkten pro Jahr.</p></div>
-    <div><span class="num">11</span><b>Frei zugänglich</b><p>Mit eigenen Daten nutzbar, ohne Abonnement, Bezahlschranke oder Kontaktabfrage. Ein kostenloser Standardfall allein genügt nicht.</p></div>
+    <div id="k1"><span class="num">1</span><b>Zulagen nach neuem Recht</b><p>50 und 25 Cent je Euro, Mindestbeitrag 120 Euro, Kinderzulage 100 Prozent der Beiträge bis 300 Euro je Kind, Berufseinsteigerbonus 200 Euro.</p></div>
+    <div id="k2"><span class="num">2</span><b>Günstigerprüfung nach Tarif</b><p>Steuervorteil als Differenz der tariflichen Steuer mit und ohne Sonderausgabenabzug, abzüglich Zulage. Ein pauschaler Grenzsteuersatz überzeichnet ihn an den Tarifknicken und bei Splitting.</p></div>
+    <div id="k3"><span class="num">3</span><b>Kinderzulage bis zum Ende des Kindergelds</b><p>Sie endet nicht mit 18, sondern in der Regel mit 25 (§ 85 EStG in Verbindung mit § 32 Abs. 4 EStG).</p></div>
+    <div id="k4"><span class="num">4</span><b>Gleicher Nettoaufwand</b><p>Die Steuererstattung ist ein Rückfluss an den Depotsparer: reinvestieren oder den ETF-Beitrag um die Erstattung mindern. Gleicher Bruttobeitrag unterschätzt das Depot.</p></div>
+    <div id="k5"><span class="num">5</span><b>Steuer im Alter nach Tarif auf Rente plus Auszahlung</b><p>Maßgeblich ist die Mehrsteuer, also Steuer mit Depot minus Steuer ohne Depot, nicht ein Durchschnittssatz. Ab Rentenbeginn 2058 ist die gesetzliche Rente voll steuerpflichtig.</p></div>
+    <div id="k6"><span class="num">6</span><b>ETF-Besteuerung vollständig</b><p>Vorabpauschale mit dem Basiszins des Jahres (2026: 3,20 Prozent), Teilfreistellung 30 Prozent, Abgeltungsteuer mit Soli, Sparer-Pauschbetrag mit Angabe, ob frei oder verbraucht.</p></div>
+    <div id="k7"><span class="num">7</span><b>Kosten beider Wege getrennt und realistisch</b><p>Standarddepot gedeckelt auf 1,0 Prozent, Neobroker null bis 0,3, ETF-Sparplan 0,1 bis 0,3 Prozent. Voreinstellungen legen sonst das Ergebnis fest.</p></div>
+    <div id="k8"><span class="num">8</span><b>Auszahlphase korrekt</b><p>Auszahlplan nach § 1 AltZertG oder Leibrente mit marktüblichem Rentenfaktor, Verzinsung dem Risiko entsprechend und für beide Wege gleich.</p></div>
+    <div id="k9"><span class="num">9</span><b>Netto vergleichen</b><p>Rente nach Steuern gegen Rente nach Steuern, nicht Bruttokapital des Depots gegen Nettokapital des ETF.</p></div>
+    <div id="k10"><span class="num">10</span><b>Nettovorteil als Rendite ausweisen</b><p>Die effektive Förderquote (EFQ): Differenz der internen Renditen nach Steuern zwischen gefördertem Depot und demselben Sparplan ohne Förderung bei gleichen Kosten, in Prozentpunkten pro Jahr.</p></div>
+    <div id="k11"><span class="num">11</span><b>Frei zugänglich</b><p>Mit eigenen Daten nutzbar, ohne Abonnement, Bezahlschranke oder Kontaktabfrage. Ein kostenloser Standardfall allein genügt nicht.</p></div>
   </div>
   <div class="box">
     <h3>Warum Kriterium 5 so oft missverstanden wird</h3>
@@ -186,47 +273,10 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
   </div>
 </div></section>
 
-<section id="matrix"><div class="wrap">
-  <h2>Die Prüfmatrix</h2>
-  <p class="lead">Die wichtigsten Vollrechner im Vergleich. Neun der elf Kriterien lassen sich von außen eindeutig prüfen und sind hier abgebildet; Zulagenrecht (1) und Auszahlphase (8) erfüllen fast alle Vollrechner. Klicken Sie auf einen Rechnernamen mit gepunkteter Linie, um die Anmerkung zu lesen.</p>
-  <div class="controls">
-    <label for="q">Suche <input id="q" type="search" placeholder="Rechner oder Betreiber" autocomplete="off"></label>
-    <label for="art">Art <select id="art"><option value="">alle</option><option>Medium</option><option>Portal / Ratgeber</option><option>Anbieter / Vermittler</option><option>Blog / Privat</option></select></label>
-    <span>Sortierung:</span>
-    <button type="button" id="s-paper" aria-pressed="true">Spitzengruppe zuerst</button>
-    <button type="button" id="s-score" aria-pressed="false">Nach Erfüllungsgrad</button>
-    <button type="button" id="s-name" aria-pressed="false">Alphabetisch</button>
-  </div>
-  <div class="tablewrap">
-  <table id="mt" aria-describedby="legend">
-    <thead><tr>
-      <th>Rechner</th><th>Art</th>
-      <th title="Kriterium 5">Tarif im Alter</th>
-      <th title="Kriterium 2">Günstiger-prüfung nach Tarif</th>
-      <th title="Kriterium 4">Netto-aufwand</th>
-      <th title="Kriterium 6">Vorab-pauschale</th>
-      <th title="Kriterium 3">Kinderzulage bis 25</th>
-      <th title="Kriterium 7">Kosten getrennt</th>
-      <th title="Kriterium 10">EFQ</th>
-      <th>Doku</th>
-      <th title="Kriterium 11">Frei</th>
-      <th>erfüllt</th>
-    </tr></thead>
-    <tbody></tbody>
-  </table>
-  </div>
-  <div class="legend" id="legend">
-    <span><i class="dot j"></i> erfüllt</span>
-    <span><i class="dot t"></i> teilweise erfüllt oder nicht dokumentiert</span>
-    <span><i class="dot n"></i> nicht erfüllt</span>
-    <span>„erfüllt“ zählt ● voll und ○ halb, von neun Kriterien</span>
-  </div>
-  <p class="small" style="margin-top:14px;max-width:80ch">Tarif im Alter: Steuer nach Tarif auf Rente plus Auszahlung. Nettoaufwand: Steuererstattung im Vergleich berücksichtigt (reinvestiert oder Beitrag gemindert). Vorabpauschale: mit Basiszins gerechnet. Kosten getrennt: Kosten beider Wege einstellbar und realistisch vorbelegt. EFQ: Nettovorteil als Rendite nach Steuern. Doku: Methodik öffentlich. Frei: individuelle Eingaben ohne Bezahlschranke. Stand 9. bis 20. November 2026; später veröffentlichte Rechner oder Nachbesserungen sind noch nicht erfasst. Zuordnung der Art grob nach Betreiber.</p>
-</div></section>
-
 <section id="steuersatz"><div class="wrap">
   <h2>Die folgenreichste Annahme: der Steuersatz im Alter</h2>
-  <p class="lead">Fallstudie I. Der Rechner der F.A.S. (15. November 2026) erfüllt viele Kriterien: gleicher Eigenbeitrag, Günstigerprüfung nach Tarif, Reinvestition der Erstattung, Vorabpauschale mit Basiszins 2026, Teilfreistellung, offene Methodik. Im Beispiel (35 Jahre, 70.000 Euro brutto, 150 Euro im Monat, 6 Prozent, 0,2 Prozent Kosten auf beiden Wegen) ergibt er 889 gegen 617 Euro Monatsrente. Der Nachbau reproduziert diese Zahlen. Ein Satz im Methodikteil bestimmt das Ergebnis: „Im Alter fallen auf die Rente 15 Prozent Steuer an.“</p>
+  <p class="lead">Fallstudie I. Der Rechner der F.A.S. (15. November 2026) erfüllt viele Kriterien: gleicher Eigenbeitrag, Günstigerprüfung nach Tarif, Reinvestition der Erstattung, Vorabpauschale mit Basiszins 2026, Teilfreistellung, offene Methodik.</p>
+  <p class="prose">Im Beispiel (35 Jahre, 70.000 Euro brutto, 150 Euro im Monat, 6 Prozent, 0,2 Prozent Kosten auf beiden Wegen) ergibt er 889 gegen 617 Euro Monatsrente. Der Nachbau reproduziert diese Zahlen. Ein Satz im Methodikteil bestimmt das Ergebnis: „Im Alter fallen auf die Rente 15 Prozent Steuer an.“</p>
   <div class="chart" role="img" aria-label="Vorsprung des Depots gegenüber dem ETF-Sparplan im F.A.S.-Beispiel unter alternativen Annahmen, von 54 bis 0 Prozent">
     <h3 style="margin-top:0">Vorsprung des Depots gegenüber dem ETF-Sparplan, Depot und ETF in Euro pro Monat</h3>
     <div id="fazchart"></div>
@@ -271,7 +321,7 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
     <li><b>Auszahlphase mit Sparrendite.</b> Der Handelsblatt/WiWo-Rechner lässt das Kapital in der Auszahlphase mit 6 Prozent weiterwachsen und weist bei 110.647 Euro Kapital 839 Euro Monatsrente aus statt 512 Euro bei 3 Prozent. zulagenpilot.de und steuerschroeder.de verzinsen die Auszahlphase gar nicht.</li>
     <li><b>Sonderausgabenhöchstbetrag falsch.</b> renten-vorsorgedepot.de rechnet den Abzug mit 1.800 Euro gesamt statt 1.800 Euro plus Zulage; die Steuerersparnis fällt um bis zu 227 Euro zu niedrig aus. justETF nennt „bis zu 477 Euro Steuervorteil“, eine Zahl, die sich weder ohne (443 Euro) noch mit Soli (497 Euro) herleiten lässt.</li>
     <li><b>Kosten vorab verteilt.</b> DAS INVESTMENT und Beatvest geben dem Depot 1,0 Prozent und dem Vergleichsdepot 0,2 oder 0,3 Prozent als Voreinstellung. Das benachteiligt das Depot um 0,7 bis 0,8 Punkte pro Jahr, mehr als der gesamte Fördervorteil eines Durchschnittsverdieners. Handelsblatt/WiWo und Parqet rechnen ohne Kosten.</li>
-    <li><b>Kinderzulage bis 18.</b> Finanzfluss, extraETF, biallo, die F.A.S. und die SZ beenden die Kinderzulage mit dem 18. Geburtstag, fonds-super-markt.de mit 24. Das Gesetz knüpft an das Kindergeld an, in der Regel bis 25.</li>
+    <li><b>Kinderzulage bis 18.</b> Finanzfluss, extraETF, biallo, die F.A.S. und die SZ beenden die Kinderzulage mit dem 18. Geburtstag, fonds-super-markt.de mit 24. Das Gesetz knüpft an das Kindergeld an, in der Regel bis 25. Goldesel und covago.de zahlen sie umgekehrt über die gesamte Spardauer, auch wenn das Kind längst erwachsen ist.</li>
     <li><b>ETF ohne Vorabpauschale.</b> Capitalo, DAS INVESTMENT und Handelsblatt/WiWo erwähnen die Vorabpauschale, rechnen sie aber nicht oder nicht mit dem Basiszins; justETF ersetzt sie durch pauschal 0,5 Prozent. Capitalo besteuert außerdem die gesamte Depotauszahlung in einem Schritt und erzeugt so einen Progressionsfehler zu Lasten des Depots.</li>
     <li><b>Beitragsgrenze bei Reinvestition ignoriert.</b> extraETF kappt die Sparrate bei 6.840 Euro je Vertrag und 13.680 Euro für zwei Verträge, bucht die Steuererstattung in der Einstellung „ins AVD“ aber auch dann zusätzlich ins Depot, wenn die Grenze ausgefüllt ist. Im Standardfall der Seite mit 570 Euro im Monat sind das 322 Euro im Jahr und rund 145 Euro mehr Nettorente im Monat als ohne Reinvestition. biallo begrenzt die Reinvestition auf den Rest bis zur Grenze und weist darauf hin, dass die Erstattung dann aufs Konto fließt.</li>
     <li><b>Brutto gegen netto.</b> Parqet stellt dem Nettokapital des ETF nach Steuern das Bruttokapital des Depots vor Steuern gegenüber und kommt so auf 79 Prozent Vorteil.</li>
@@ -286,7 +336,7 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
   <p>Sein Rechenkern war schon vorher der vollständigste des Feldes: Zulagen und Erstattung zum 1. Juli des Folgejahres, Günstigerprüfung nach Tarif mit Solidaritätszuschlag, Zwei-Topf-Logik für Beiträge über 1.800 Euro mit Halbeinkünfteverfahren bis zur Vertragsgrenze von 6.840 Euro, gesetzliche Rente mit dem Besteuerungsanteil des Rentenjahrs, Kranken- und Pflegeversicherung auf die Rente, Auszahlplan mit 3 Prozent abzüglich Kosten, wahlweise 30 Prozent Teilkapital, ETF mit Vorabpauschale, Teilfreistellung, Pauschbetrag und Günstigerprüfung nach § 32d Abs. 6 EStG auch im Alter. Der Nachbau reproduziert die Beispiele der Seite exakt.</p>
   <p>Neu ist der Ausweis: Als Kopfzahl steht die effektive Förderquote neben der beworbenen Förderquote, dazu je Weg der Aufwand pro Jahr nach Steuererstattung und die Rendite nach Steuern. Die EFQ wird unabhängig vom gewählten Erstattungsmodus mit der Erstattung als Rückfluss gerechnet. Ihr Maßstab ist der ETF-Sparplan mit den Kosten des Depots, sodass die Kennzahl die Förderung allein misst. Der getrennt ausgewiesene Renditevorsprung gegenüber dem ETF mit seinen eigenen Kosten macht den Kosteneffekt sichtbar. Der Sparer-Pauschbetrag ist als „anderweitig genutzt“ schaltbar, der Basiszins steht auf 3,20 Prozent, und ein Hinweis erklärt, warum eine Einmalauszahlung die Rendite nach Steuern mindert.</p>
   </div>
-  <div class="tiles" style="max-width:900px">
+  <div class="tiles t4" style="max-width:900px">
     <div class="tile"><div class="n">0,44</div><div class="l">Punkte EFQ im Standardfall der Seite: 30 Jahre, 45.000 Euro, 150 Euro im Monat, 6 Prozent, 0,2 Prozent Kosten</div></div>
     <div class="tile"><div class="n">0,9</div><div class="l">Punkte bei 80.000 Euro Einkommen</div></div>
     <div class="tile"><div class="n">0,73</div><div class="l">Punkte im Standardfall, wenn der Pauschbetrag anderweitig verbraucht ist</div></div>
@@ -324,14 +374,14 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
     <img src="data:image/png;base64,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" alt="ivwKöln, Institut für Versicherungswesen">
     <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQEAAACdCAYAAAC0P81xAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAARGVYSWZNTQAqAAAACAABh2kABAAAAAEAAAAaAAAAAAADoAEAAwAAAAEAAQAAoAIABAAAAAEAAAEBoAMABAAAAAEAAACdAAAAAAKG4Q4AAAGfaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA2LjAuMCI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOmV4aWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vZXhpZi8xLjAvIj4KICAgICAgICAgPGV4aWY6UGl4ZWxYRGltZW5zaW9uPjI0MDA8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpQaXhlbFlEaW1lbnNpb24+MTM1NDwvZXhpZjpQaXhlbFlEaW1lbnNpb24+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpqj8aPAAA04klEQVR4Ae1dB3wVVdY/6Z10SAiEXqVXsSBiWzvY2+qu66LuZxfr2tYuRVcUC5ZVQURFVAQVFQsqvYP0mlBCCySk1+/8J0xy586dl5f43uMluef3S97cOveemTlz+gRUMpAGjQGNgSaLgcAmu3O9cY0BjQEDA5oI6BtBY6CJY0ATgSZ+A+jtawxoIqDvAY2BJo4BTQSa+A2gt68xoImAvgc0Bpo4BjQRaOI3gN6+xoAmAvoe0Bho4hjQRKCJ3wB6+xoDmgjoe0BjoIljQBOBJn4D6O1rDGgioO8BjYEmjgFNBJr4DaC3rzGgiYC+BzQGmjgGNBFo4jeA3r7GgCYC+h7QGGjiGNBEoInfAHr7GgPBGgV1w8CRn3+ho4sWWQbFnXEGxQzob6lrCoXMceOJysstW239wP2Wsi74PwY8SgRK9u6losxMj+w6ICiIYvr734OVu3AhZU16y7LHkOTkJkkEgIfKsjILLjQRsKCjQRQ8SgQOzfyKMl8Y45GNB8VEU/9VKz0yl55EY0BjwBkDWifgjBvdojHQJDCgiUCTuMx6kxoDzhjQRMAZN7pFY6BJYMCjOoGUf95ELf7+NyXijvz0M2259V+Wtvizz6IOE1621FUXAgKqD/WBxoDGgPcw4FEiEBAYSAGhocrVQttvA+4f6NDf1ldXaAxoDHgFA1oc8Apa9aQaAw0HAx7lBLy97ZJ9+yh71mw6umQJFe/ewzbqUgpJTKTIE06gxAsvoKgePeq8hNJDh+jI3B8pb+UqKs7MoPK8fAoIDqLQFi0osls3ih06lKJ6CvO6+GobvuiWw85E2d98Q4UbN1JFSQmFpaVR7LBhlHzZpRQYHu64vqIdOyhn3q+W9ubXXUvgrgC58xfQodmzqXDDRl5jHgXzvmP696Pkq640zmEZWEuhoqiIDn//gzFn4dYtVJ6byxxcGIW1SjN8MxLOP49CU1JqmaX+zRWlpZTz00+U89vvVLhpM5XlHGGch1BoaipF9+1DCeedS+Ft2tT5BHmrVtOhmTMpf+1aKs/JoaBmzXi+vtT8qqsovF1bY74Dn06nisLC6rljBg4wrjMqDv/wA5Xs2VvdhoOw1q0p7vRhljqxUJZ7lA598YVYRcSibPNrriYl92vt6RelAF99i/DwD3Np86ibLZuO/8s51Om1iZY6VaGiuJh2jX+J9r3/PlXyDeQECeedR22ffZqC+eLXBiVZWbSLPd7g2yA7vFjGshjTf/VKCoqIMKoznnuest5629Il/ZF/Ex6cLbfdTnnLllvazAJupk5vvkGRXbuYVZZf3ICbR91iqeu7ZBFVskfetntHU+7v8y1tZgHiF87fgglGbQAitX/Kh7T75QlUlp3t2D0gOJiS+SZuff99FBQZ6dhvSeeuNtwN2rbFsT8aDn7xJe0aO47gWOYI/BAlXnwxpT/6bwqJj3fsZjaAkG9/6N90hHGoAuyn9YMPUMqNf6clXbtTJRNnE9o89SS1uPYao7jnjTdp15ixZpPxG5KURH0WLeDnWq2jyv76G+O6i4OievemEz7/TKzy62O/FwfKmKKvv+pqynr7bZcEAFjO/vproy+osyuAknLNOefSwRmf225ieVxkly7VBEBuM8tlhw/T+iuvdiQA6FfMnpQbrvsrgfioIDDC/rAVrFtP6y65zJEAYB7c0Dsfe5wOTHd904Er2XzLv2jn40+4JADGnOwFuP+DybRu5KUE7ssTUFlRwQ/qw7TtnntdEwBjAZXG2/WPCy+mwm3bXZ4eHOEfvE4nAmBMx/vJePoZysJLRCAAaBOJXNKIi423uHjC0oMHKX/1GrHKcpw7306c8UJoSODXRABvQdy4+czmiRDCrDpYxrgzhlNgVJTYZLDLOx591FInFo78+BNtYo6k/KhrQmGOie7X1zx0/N3L7rPFGRmO7WYD3r6Zz79gFi2/geFhljIK20bfx+zpHlu9qiLjqaeo7MgRVZNRt+2e0XTk++9t7cBfRNeuFBwXZ2sr3LyZNv79HwRO7M8CHsIDH39imwYiUgRzR8FJibY27H3jDX9jcSHH1oYKrGvTTTdRya5dyna5MuPpZ+UqCgyrwTtEoGYnn2Trc2TuXFudWZGjIgJ8bzYk8GsikPXu/2zBOin/uJF6z/uZOr76CnV+axL1+fUXihk82ILz7K9msYxvdzku3r2bttx1ty3ohZjlT776Kur64WTq/ds86v3rPOo27SNKu/suihs+3DK3qmCKKHFnncUs/+vG2NYPP6R8sA7N/ppKDxy0TQOZWIbSAweMqlDWK7R5/DHqOm0qdZz4KsUMHCh3ZaKWR5B3VXDw888NLsnSxuxtK2b3+y1dTD2/nkUQPcAag3UWoXDDBtrzau0imzhGPobsv++99+Vqgkm5r3H+2dR30UI2F/+XAiXxo4SvWcazz9nGomIvs++FGzfZ2hJHjKATvvqS+q1YRt1nfEYwRRsgBTuhLiDEut+kkSOr+gr/oTNSQTETqeIdOy1N0f36UVjLlpY6fy/4LREoLyigPRNfs+APb/70fz9MgSE1DwzeYB1fnWDjCPZ/ONUyFoXM58dQBSvVRAiKiaHun0yjds88Tc2GDDEuYFhaS4oZNJDSbr+N4oadJnZ3PG75f/+izkwA4pkQYGzqTf9gojKFb7KatRqD+UY8Mm+ebR75ZjQ7hLdvTz34hm5xw/XUbNAgSjj3LwaximaFlgyqmxX6DuhTZEi78w5qecvN1W9CKLEgGwO/MoAYl7HysL6wa6xVzsY8ILrpDz1YzY5D5k684AJqP8bOKR38bAYVS2/78vx8ynr3XduSUnlPHV4cR1GsLA6OjaXoPr2p0xuvUyJYfQUEBFmJAPRUMiEqWL+e8MDLAGWtDAkXnC9X+X3Zb4lANr8xobUWAW9mFcBCkMAXTwSw/VCEmYCbCDoDGdqPH2tokOX6upTD2rahtLvutA2J7NbVEFvkhoJ16+QqR8VT+mOP2DgKvK3TbrvNNgduVhnwFpZFiuCEBEq9eZTc1Sg3/+t1hkZcbIQ2HdejPgBNff6atZahAcyCtxp9r6XOLEDMi+rdyyxW/bI+QdZ5HP7uO4P7ETuGsUWh1T3M6Skg/eGHbVyOopuh/wGhlQH3kww2fQATMtVYeZy/lf2WCMhyGFjiqO7dHfEX1bOnpQ3KOijjTIDZjqmCWTR+wbrFn3mmpa4+hfizz3Y0BzU78UTblKVuKttg4oo95RTbeFSA24ApSgToOWD+E+EIm+JkgOJKlIXFdpgkVW+znF+t5ktxjKvjnF/sXA+4K1daf9VbO5eJmQg5v/4mFo3j5CuvcHzQQ1jnENVLIi62Gaoqki5RiQR2vYDMCcQMGGCYlh2m9dtqKy/kR8vMW2GV6RFafGjWLMcVFim0yMWZuyg8Pd0Yc3TJMttY1c1u6yRXSA8emkM5n4AThKTa7e3wRbCD9YFGO3wMTD8BuT8eYohCIHYilPNbW/RHKFj7h9hsHMM27gpwM++VOhSs3yDVuFcEJyAD5ncFqnaZy8lX7KvZSXalnngecEDuQAwT7tCWqRafgdwFCwkiqmlNKNyyhUr377dM19CsAubi/ZII4G1mKsXMhcJJZusdanHA7CP/iuJE0fbtcnO9nItsk6BCQRjMfqL+wqyTOZLqeukATkuuwKZvQGeJ25FlaXQJb9MWP44Q3ratrc2lXd/Wu6aieNfumsKxI7DtrsAk3GIfiCSwEkDOB0BhKEM4i2UuwcV1EsdBPwEFoaiTgmkR3EfCOWcbXW1+Gzwm4dyGZRUw9+yX4oCTSchctNu/x7zt0B8eZDK4+2aQxzWkMhRoMoCrcgWB0VazK/riIYCtv66gMsUGNYtxOU1gtHp9FfwmBsB0LHr9mZMFOYwz2+vym6i0EtSIBDmSUjDmxMEUkpxUl1P4TV+/JAJUj5tNhdHg2Gaq6uo6uB03ehAIoblX06RpluVfZTvP4ySayOMt5UC7mENl5ZYucsHJgzMgJLSqq2JPaFCuW57czXJE+3YU1aePpTf0K1A2gwgd5TRzIiSe3/CsAub6/VIcUFH0GDaPtR9rNx+ZG1H9hgj+70EsP8P7S4QSZlUjO3cWqxrdMdjnEsksCjxEdOrkuFdZ1kVHWGDqAyHxCTZbeskx/wen+WRR0OjHD35wfJxxCHY9iPclc3cQWVSiTPV56vhySbr0EsoX/E3KDmUTLDuV5RVWZzM2r8K02FDBLzkB2O5xkUXAjQv/+7r8ifJ4eJsqBaE4Z+4Cu51XbG8Mxyo5Ge7IrkClBIS/Qn0gTKFfkJV88ryq9eH6iQE5EYr15C1fLk9lKcsvAUujopDINn85NB5BXkfZsUmEZkNOpBA3lY7iOH859ksiAOQgmkyEom3bavUjF/vLxzAHyoDYAUTkNWaIVmRsVpkNRRzI5lm01TelOiIdZcjh2A1XoHJ6AicogspZ6uDnX4hdLMdwdqqN+FgGcAFcVNzw0y3VRxctpqOLl1jqGrIogI34LRGodvUU0J357LOGTCZUuX2ocuKAeW3Ho4/Ve063T34cOyb8xe74Avt2vsJhCctEvAACrGRIqKfMG3fWmRylY7VyGOfgkGsVlLDZ7dCXX9qa4EQkgurBg8Ze5RCGcbsnvGILHhLnczpOuuQSS9PRpUspd+Gi6jo4bjVkUQAb8VsikHjRRSwDxlcjGwfw2oKZsFSyjYudEC0nOgmZbZAV8ZEQGQ59OZO2/Ov/lJFtMFXWJr/K8/lbGaHLqqAYRPPJVhho8rdyoJFsZow99VTHEOja9gsfikRFVN2ORx6x4RwBQViX7PCEAKdmktMUcjyoYii23n0v7eVQb9MqAaKygyMn97Hrc30Ajk2iFQkWigrB4oJcEabZsj7z+8MYv1QMAjFwykAM+PYHHrTgKZsTa4BdjeWLE8k3B7zqYL5CyCveMHnLVxj+4l2nTLaMQyGdg3qgBzBNTWaHw3O+44QScwkRg0YyC9YAw76dv2oVIWCp1b33mF0b5G86P3B/XHSxRXuOZB5rz7+QUjjGIaJDeyrKyORw7XeoeOdOyx7heATX5T8DCFSCCIIgJxOQvGMtrymVowAju3fjEOt9lPW//xlRoGYf45cVgm2f/I/SrTr98UeNcGfRKoDjTM75gGhNxACID6xlXjcLeNMnXnShMgAKU0B52NDBb4kAEJt8+WVGlpj9k6dY8Iw3xeFv5xh/loZjhfw1awwWX04EEd6uLXX474v85r/NnkeAzT55S5Yaf+KcBfywNHSI7NKZk608Q9vvu9+yFcQUZDz5lKXOUmA2vv34cUwkOliq61pAVF2Hl17isPBbLXiHtr22j9W0+c8TjvoIuJG3ffop24vCWB8TcpEAIGtROJv9bE4+DuZGcY9wI1ZFQYJTlXUG4riGcuy34oCJwLZ8E7S6b7SjT7jZT/zFG0flIYg+iBXo8sF7hJwE7kDhZnuoqjvj/K1PMr+xjFBdNx1qwAJ3fnuSxwJi8LB0fudtC2vtCkdwGGr/0ovVWX+c+uJFgfBtkWWX+4Z37EjgDGXxEv0Cw475HsiDhDLS1oUrCCGIg2iBEoY0qEOfcQIw7yB6TASl26vY4dhxy1tvMW7GrHfepexvvyW8QVQQyCnAYFWI4wcdOQKdAEE9vX74jhBufOCTTwmWBxUg0UWzwSdamnDRbfuQFF+WAap9h4ZYuhgFfiPZ5pXwJQ9C/IA8xpULM0J1jbiANycZab5kOzvmD2nenJI4HyJCoVWJRsQ1BCBnoot0b2JfHMeeegr1/H6OkZ7tIGdCUpns8KAmXnwRISQ4lNfiDiB8G2HgsA7AtddwKWZ8wqwIPRBiRHDdVE5Ite3RPH9oSgsq2rrVLBq/za+5xlJuqAWf5Rj0FILgsVW0fQfL7JnM7rEbKTuOwDMQ7F4YBwvVx6sNyj9c4LIj7FrM8wcnxFf5IzSw5BB1wTG83go4YUjxzgxWxBUSHLTgC4A3nixG1WVed/viOkIvAY6toiCf5fcoQx8TwaJLfa6hO+dde9EIKpACmvouW+IyohHzFvK9gXR0oicrXjSdJ73hzmn9vk+DIwJ+j1G9QL/EAFKvLR84mINIalyWkUS072Kr44+8eHAP66+5lvKWWqNQkbEICUsaA/i9TqAxIFnv4fhjAKKkSACwIgT9uAJwK9v//YiNAEDEaCwEAPv3mU7AFbJ1m8ZAfTGQu3gxiw9BjhYEzIs053tet7Pu8EVxAvhQbLvvAVsWYyPFO5uaGxNoItCYrmYT3MuBqR8Z346APiP2tKHGh0SMYCd+ixsp5ebMoaOcEESGSNb4I2elDKWcERpKy71vvaVUQMNnBKbmxgRaJ9CYrmYT2wvY9RWDBisfVleoQD6F7tM/VUZSIifjxutvUA6H63KHVyb4RHGqXICXKrVOwEuI1dN6HwMI63UyFzudHbkqu079UEkAMCZm8CBSJTWJ54xC7V8c3+gIAPasiQCwoKFBYiC0eQtqcf31tfozYHPILZHGmYh7zvnGSEfutGH4E8QNPbW6GToAuD13fG1io/2CthYHqi+3PmioGDB9HpAHAcFjRm7JSo4/4TRmYa1aUWSPEwxdgbv+DwdnzKCMZ54znIxSR43ihK8tGypq3Fq3JgJuoUl3akoYAFEheHCyI1pTAE0EmsJV1nvUGHCBAa0TcIEc3aQx0BQwoIlAU7jKeo8aAy4w4HNnoeLFsznwR/ENgPa9KaTNCS6W2vSaKkrLKXvJTspemkEFO7Kp5HCBkSchOCqUIlL4Y5udOWvPoLYU1a5+mYDdxeihxTto62u/UuHeXIrr1ZK6jD6Dwlu4Tufu7ty63/HHgE91AhUFuXTo/zjxZEVNEIeJgtC+Z1HsXZPMYpP+RUrrjI+X0/b/LaCSg/aPh8jIienSgga9dx0FhStClOXOdSwX7smh30dOooqSmmsW2yOVBk9WO9TUcXrd3Q8w4FNOoGTNPCUBAB5K1v3O8d4lnDyk9iQPfoA3ry2hNLeIVtw1nY6s2OX2OcoKir1CALCAQws51FcgAKjLWbuXsM6QZpxPQEODx4BPdQIlK390RlhxAZVuqMni6tzRsy3lB3ZR4Q8fUOH373l24nrMBvZ/+e2f1IkA4DSJg9vW42zuDQmOsT/oAcGBnJHHp+8P9xare9ULAz67kviOXckaKc10ELOv5TWfAitZ9ROF9qjx1qrXjtwYVJF7kAq+fYdKVs6l8t1VOQTDhlxMEWe5MdiLXXZ8sJhyVu+xnSEyPZ5anNWVIlvxF3j4s17FB/Ipbwun5l60gzMvF1Liie1sYzxVkTy0I0V3SKK8rTVfb2p7w2AK0kTAUyg+7vP4jAiUbVtJlUdr0oIFRDajkG5DqGTZnGokgAjQtY9Vl711ULZrExXOtoeWeut87swLLmDnh4ttXdtcO5A63306f33HzrRVlFXQ/p82UcKgNrZxnqrAwz7og+tpz1drDP1EbO80Sj7lzyUe9dTa9DyewYDPiIAsCgR36EMhHftZiED5vh1UlrWdglO892bzDNo8P0vOHyxn81tdhOiOydT53uGOnmuBzJanMIfgbQiODKX0K/t7+zR6/uOEAfvrxUsLKV5l1QeEdOpP+JPB4AbkyiZQzt9Ww26b240fwDkTm4jrqrln/et7DPiEEyjP3kvlGestuwvp2J+C2/bg3EZsDWCrgAkgApHn3GgWlb/lR/ZTwVevWdqiLrmbAqNi+QMbxVQ4510q+nU6gbOAyBH3wBS2PJRS3kfPGGMqsu1yd9m21XR08hOWOSPO+CsFt7SzvmV7tlLRzx+xRWM+le/fScRKzYAI/ohqcmsK6TKIwgadRyGdB1rmqq0ga+DRvyyvuLZhdW4vPpBHe+eso8Pse5DHhAfcB+LyQ+MiKaptAsX3a02pF3CK7eYxxtxF+4+yqdKalCMipRlBL1AbZC/dyWLEWjqykpWvbGqE6TM0IYpiT0illHO7G1yMSswx5904fi5B5DEh9ZxuFNenlVHE3Ls+W0mHl++i4oN5FBQaTNGdkimF+7S6rG+ddRbYZ9ac9YZfRv72Q1R65Bhe4o/hpX86tTy/B4UlR5vLsfzCWrL7i1V04NetlLd5P5XmFBnK08jWnD35pHbUmteEY3cA1pfdX66iw8syDbxVlJRRcHQ4RbWJp3heB3DXjM3CngKfEAHb2x0Zgtk5KCAkjEL4t3RTzQceSzcupko8VGGRznvk9qIf3re0Rwy/ljMFV1DO2BuobMea6rbK0qKqY/ZNkMdUd+KD8n3bjT+xLqzPcCKBCEC5mf/pGCr85i3jXGLfysKjVJbB8e38B0tD7ANTKbT7ELGLy2PVzXXg581UfCifwhKjXI51pxE36eaXf6bdM1czQax5sMyxhfklVLj7CB38fRuFp8ZSKt9ogNKcQsqcZk2y2axbiksigAdq7eOzKXvhDmMO8V8J7+fAvC3G3473FlHv8SMpMq3qk+NiPxzv/nINlR09dv24DMIEn4g/nvyasr61vlTKi0opZ80e42/XjJXU79UrKIL3URuU8MO+ecLPtAd4KefQQwkMvOxivPy2jSJ4nSrxa9fnq2jTiz/aiHZFcRkrcA8YfxlTl1LHW0+ldjc63xPl3H/9M3MM/Yu0DAMPIA742/H+Ijpl1i2OeJPH1lb2iThg0we06UGBEVUUNaT7SdY1MldQ8sdv1jq5FBoh11AlOyLlvn6XhQDYOv3JirwPHqXCr9+0EQDbtCBuHfvaql1V4A0cEBRg6QJOYNkt06gg87Clvq6Fo5v20/wr3iE8HCoCIM8Xy16B9YX8ndm06Lr3lQRAnvPoxn205O9TCERDBUERVuen4gNHDR8KmQDIY/O3HaLl//cJgTC4gtz1WbSA8bKbH2IVAZDHxrFSVIZNTFjXPfmNjQDI/YD3za/8Qltemyc3GWVwY6tGz1ASAHlAeGozjxEAzO11IlBZUmw4AokbCe11WnUxtNew6mPzoGQlWwlcQECI3aGoaOFMKl2rRrCLqdxuAmEq+mmqtX9AIIWccAqFD72CQvudRYHxVSxaaLcT+bv2dvu6dbC1FMpsZ+p5drdpvEnwAG9+9RfDQcc6qvYSHsol/5xKxfvUDxps/kGs+DMhlLkOpzez2cfpF0Rr+W2fsAmz5puD6JswsA21v/lkanv9YIK5UwT0XfvYbLGq+jgo3Mqo7v58NWUvZvHLDQBLnyFxMOIwmDyXjvrItlazj4yXcBaBTBHJ7JM5fQXteM8qKoXEhlOry/tSB37rQzTBPCJse4u/nMyijAywvoDbECEgJIhgok0b0YuSTu1AIXFVL78kD1tnrFgWV+Ch49INjKSSGpYO04oPfnC7XhQQHU+VeTVvu5LVtRABhVdh0dzJlhUHpXWiwNhkltPTjXo8lIlvrDaO4ZSU+99/WvqHDTyPov/xvKUuQOA4Cn/80NLGGjuKvX+KheUHNS9dv4D1EjU6Dusg16VOd55OBxdst7kKVxSV0fZ3FhBYypYX96K2fx1EES1rZ3Uhg69+4EsqY1FABtxYra/oZ7DXAex7ALkTHEMev0XrC5snzqNCZp1F6PHUBdSSdQwmdLxtKD/0syzsfDb7O8DnQXZ6kh8g880ezJ6KnW4/zXhAMO/B37bSppd+sr2NMz9ZTu3+dqJ56upf6BlWP8h4UehcWl3ah1rzQxzdubmhlAVecjfss3Fj4F4gAojQjHUd/V65nEDQTQD7vvTmj6i8oOae2DzhFxrMZlcRdn26QixSIBPAE6fcwD4aydX1uJ4QpaBX8SR4nQgUs0OOCPAPgHnQBHxtJrTnUCpe8KVZRRWH9xmydXB6lVxa3WAeBCqWzQ8gICi9GzUb9SIFt+5q9q7+DWTlHUCpbwgOYRGlqr16gHAAxaEIQWmdLQQAbdDkh8rijTiolmPI/pBll9/6sREsJHcvL+Qv7vLbbRe/gWCy63DrKRQcZf20mzhm98w1BJbbAixx9HyWP/P1FytuA1mxFtujpfFn6e9mAco5rEuE1lf1txAAtAXy2637o+eyOzI7OrE8bgJEFRsRUPhGBIYG0cC3rqEYfkhNaHVJHwpLiqYVd043q4zfIg54AkcgB1hBoQgOywJMCHuPGUEtzuhirWa8xPVKM/7EBsjluB4mwIOy99gRFgKANsRZdBh1Mm36b82LDbqLo3z+GDYBA0CUIJqIkDCgjYUAoA1K1Oandxa7eeTYyqt4ZErrJCWSaRAegcgTL4LIGZj1xa5EAr5gKghMSGVLwFQlAVD1r0tdZUnNDYtxFWyhqJQ4nLrM59QXWt/BU64nOOU4AeTLnR8uofmXv0u566w3jzgGnIMMba4ZaCMAcp/6lPfO/sOqb+BL1O7v9rcw5obfgXwzH5q/3bBSWM6tMI+mjextIQBmf7DNsqiBNlhAZMiYukSuYo5hsI0A2Dodq8BDu2fWWktzChNVJ0UkrC0yHGIFrAmV7Cgm6yQMa0pF1YvN7OetX68SAXjmVRzcbVm76oEHJwD2WoTaRAKxr3kcedFtnClWrWk2+9T3N6h5umUoxJecl/5B5Yf2WOo9UYhoGUeD3r2Ouj92LoUdM9Wp5i3am0NLbvrQMMHJ7VAmym87sNeutNPyHHUpH2CWXIToTs1tMrTYLr7JUQ/WvHB3jthFeZx8WidlPSpj+Y0tQ7EUhZm39QAVZBy2dAN30VYhNlg6CYWcNbttIlYyy+xOAA4vNKFGREC/3A01xBsK0NAkK4sPv5E1D89UcoRO56lvvYKvru9U9nEyF4AeoT1Ps3UMjEkg6AbKtq2qbivbsoIq8o7U6aEOY+WctyD8lEv5rVKzPpynlP0Esu8/ncJPGkERZ//doxwI5PRW/NaDPJ313XrayXEFkNllAEu68t4ZdNL0myys6JHVVuKLcbCxyzejPF99yzI7C/OYkyYc51DtpXDPkar4CBeLUJlSze6qvUGmF+HIKjte4JQVogiUEseJxyruC6ZVm+glDBL9HVANUUWEluf1oB0fWAPo4LcAHQDEHYhWRuyIOMhDx94lAnLUYFAw5b52m3Lp5Yeki8M2fwQchXNgj1vAykIoAr0F4cOupuJFs6l0o/VCwdGpaN4nxl9o/7Mp+ppHKSipyqHFE2uBDA0nFfxlfb+BNoz53qY4LMkuoO2spe5y9/DqUxZmWhV0aIhhZxpvAJKdlLOfgQgFbJWAJrwuUF5QI2M7jQNxdAJXjkfmGPhCyBDDXEtdAKy6DDAz1gXKJHy1H3USOxptMXQY4jwg8hD9dn7ESuELe1Lnu05nx64qK4HY788ce00cQPag0s1WJxMqL+OHaLHyrzLHLrvZnIxc7ZQJjDchgOdvdvfbFNq75kGTz1ey7Ds6/Mh57Ofwu9zkkTIcVYZMu5Gi2ifZ5oOJCdYJE0oFJxuzDlp1b4BKy16f88h+EvWZo7YxqrWqwqVdzSM6MLnq56pNtnxAwTvgzasptqeDjwbrB/Z8udrwa3DFcbg6p1Ob14hAyepfaneqcVrVsXrMAS89fwE4OMXe8w7FjBpPgUl2+RPrhOdgDpsfy/ZaZWRP7QHyZa/nLrJNB/dfUaZWvRUrCq2ssW2S+lZI+hxjGn5h40avy5+nTV/K7bA1SoaKWpyK5P6qcl32ib6wZsgAUWfQ/64z0reJZkaxH/wqlv3rYyrOzher/9Sx116fKn1AXVdamX+E9QQrjWjDuo71Zv/wky8h5B8oWTqHCr6ZZNFlGOdlSwLci2PvYO9CLwCUatCEywquEr4xTLlRdRPlZ2R7YTX8dR8FhwFtfd//XuaV8/2ZSVV4qatHZkisnR0f/P711Kx7yp9ZmjEWxBvh44h/yPp2nSHmIb+kCIb4x34jXe87U6yu97FXiEAl++kbnIC4LHa8SZq4vCpgSKwXjnMn3EIlK74XatjPiPUKCDn2N4CZE4FCoQPPNWIJ8j9+zrJEeD16M11aoCKfoJjtB8FAMiBoCIoy+AR4EkAE4M0m2v1hn/dHkH0GsEYkUoXiDqHZ7kBkuh23MEV6ggiY50cehzR2DEtlXdBm9jGAXkCEfXM3eowIuLdr8exuHEOzj7e4CKYrLZyDnP5C+5wuDjGO5RBkW4f6VEh+CpiisqigPjMZDkKR542i4E4DrOM5YxJ8CbwBkPcLdtgfMtHd14i2k3RokIcR7OINMKP7zLnBpeTKjkpm43H8jT8WhSguAaIUAojcBVUMQRZHZnoDQJg63zPcCOoS54cbODwIPQFeIQKqB9fwBahlxSofAoQgl7MHoSdB5RmIyENRsVbX8wUl2FnBgGBnbz7V/MgSVNuFxRo3jv/RlvwTnmnB0TXnA9urSjuGSEKViUu1nrrUtTjT6mmHseufnUOIjPMngNyNcFwZNrILsMpsKfdD2RDH2li5Afj97/thg6r7n66DRSQs2epHYOggFB6V9TmZV4iAHDWIhYXAIagWCGKPv6BW9pupTlaCWs6BZpVSr+JwFhXMfIUVkeXGDOavOV3R/C8ILtAqRSWIlGwRCGDfh8A4901y8EVfec8Mmnfua7Rx3FyC8w3qKo95jeHtDxMSgl6gJZYh/WqJE+EO7W60e+zB5AQHI7CXZYI/O+bDOfCdg/pAytndCEE2IiBf4lIOXnLFERRwrAHyDfgSVJ6MMHEuvnEKp3pfZnEHxroMvEhBP22vH2Rb8uqHZhq5F8wYB7kDCCL8Ccryi+UmyuTYAXxfQgUIdpIJtxhToBpTlzrPCod8Ztj7y3dttKwBD11wSntLnVMhtPfpHIRiHQ8lY8Swq5yG1LkeyUeCWnak8j1bLGMLZrxEBbPfNMKcK4sLKelYwBE6FXL+grKtKymgWZIRMxCU1oVjECKo4kAmFXHcgxgAhf5u+zegM8Ph5ZnGL7S/hl3YlAGhZWeK7yoEGDkGkWhCBvift7yoJ7O6NfkV0AeEAIQGYbDR/OGSQPZYK2VbPx5IWB9O+07tyyHPL5bhz9Dt4XNoxR2fitVGfP/Cq/7HZs1E4w0aHBlG5ayXKOFYA9zc2C+iDAdMutoyzpuFpJPbU8pfulmCmHA+EIINz39vcFrRbIZFEI+BF/a+DOePvQz9+tbqZaWN6G3gVXQ+MsKFJ/zM/hG/E0QGgyiy5aTKG/IIHd18gIPLyqn/m1cZH42pnowPtr09n4qZ6CNMGNcNuouAkEAq2J5Ne1lBKF//lhf2EIf/qWOPEwFVGHBoj9q5AHMXCDOWk4DiLetpJRucf/KnPmWetuaXE5ZU8J8I+GiKGUBUmcs37sKvuBl/aghMTKPIi+9QNzrUHl6mfgsQm/7lG0CcAsqo3mNHGroJsd48xoMJ7zTVGx43pMwC46Gs7zcF4DqLpKiI6JMBMf74U0HOur2GKObLVGonPH6eQYCQvUcGAy+SPgMu2uCcEPcAAIvee9xI5qqmEhyjRACRRYCUE+Ctji9HmQAlKggAANcKPh+uIKZrCyMC1FWfurR5XBxQmQbd0QeYiw5hBRtSdVmAH0o4GXkSIs68nkJqSW+OVGWA0s1s1WAPRncgqDWnwHroozq5O2Ne2YOstnNBJoQpaeA71ypNdOZ4aJn7TbyC2lw30EhXbta7+pVjDlz1lduQM6DXCxdTSLzdjCb3Nct4A8tmMLPNW7/4WlP/16403HGRxt0dkIkYbP2D3/+rkQ7enfFmH5m1N7lAs93VL/QZ/SdeaURjuupXlzaPcgKQlyuL8jl3YM+aNTA7ZMseVNNqO4JnXvjQy/mht5pEyvduI+IEHgZwMg/LObgSrHldAOeJZQ/Agq8nURHnCoBOQIRAuP4ec1QK6z2MYu99z2D7kS9A7kvIJMRJU8NPHsn+AyOYfa87WntxeC/yBMD0A9nwKMeww/9eBCSZaMZvASSYSGMXUlkGF/uKx2DVu9x7hmF7Rtw6dAuyjwG89aLaJlLC4LaWXAVBYSE205fKY1E8H/QDSSe15/Rgq2kfuzrn8JsPb1cRELSDeeL7tjIiCiMVJk1870A224lmUHE+HIe3iLGtFeKNE8BU2u2Bsyid8yogQQj89OV8CAZeeJ0Ic8b8MsBnACHIiNXYNWOV8cUmVQIXKCSRli1xSDsb0UBuB3hz7uMYERAE+AGIgKQv8f1bG8lFEH3paY7Jp98iFDfmb8dQ7lWyqzPyHgbGcUIJF0SlojCPKnIO8Ou7lAIiY6r6K8yOf2aPsALAJ7+ME1ZCORgcE2Z4mbnyna/L+cDa4juHFaVlRmYhvNVALLwBsMFDBwCFWEBwkGHFQLCPp29mT6wda0TkIUQwfPgVmZbqihcoEvEgV5aVkxEhGB9l/Lq7PohjcPxCeDF8MBBh6E1caSLg7pXR/TQGGikGPK4TaKR40tvSGGi0GNBEoNFeWr0xjQH3MKCJgHt40r00BhotBjQRaLSXVm9MY8A9DGgi4B6edC+NgUaLAU0EGu2l1RvTGHAPA5oIuIcn3UtjoNFiQBOBRntp9cY0BtzDgCYC7uFJ99IYaLQY0ESg0V5avTGNAfcwoImAe3jSvTQGGi0GNBFotJdWb0xjwD0MaCLgHp50L42BRosBTQQa7aXVG9MYcA8Ddc9+4d68upeHMVBWVkbr162jkJAQ6tqtm3L2rKws2rUrk7p06UoxMfYEGOagDevX0xtvvG4Wq38TEhLpsccfry7rg6aBAY8SgQMHDtDvv/3mMcyltmxJgwcPtsz3/fffU35enqUOhROHDKGUFHvab7HjmjVraOsWa3JRtLdt14769OkjdnX7eO7cH+hoblV+OHHQSSefTM2bNxerqo/37tlDixYtqi6LB/gmw/nnn0/BwTWXJmPnTrrlllsoI6MqE/CAAQPotdffoMjIyOqhL44fT++++45RjuD6sWPH0bBhw6rbxYODBw/SDz/8IFYZxy0Z3xqaHgZq7jQP7H3r1i30yCP/9sBMVVMMH36GjQi8OH4cZWbak0NOfO31WonA17Nn0eTJk23ru+zyy+tNBF5++WXattX+3cE33pzkSAQeffRRWrhwgW0dqPjb3/gT5xdbv8T8zDNPVxMA9Fm6dCl98MH7TBhuRZGWLFlSTQBQLiwooMcefYR++vkXCgryTrYgnEdD48CA1gn4+Dp+++03jgSgS5cudOedd9pWBA5GBogGJqxZY/8OQXZ2Nu3bZ82baPbXvxoDIgY0ERCx4eXjgvx8GvPCC8qzhIaG0gtjxlAI/8qQ3qaNXEVprTgR6jFoo2iPiIigxMQks4v+1RhwxIAmAo6o8XzDxNcm0v796u8T3nvvaOrYsZPypKNHj6bw8PDqtuTkZLrhhr9Vl4cNO53FJuvXhu5gjiIsrOazZNWd9YHGgIQBj+oEQkPDqEWLFtIpqooFLKcePWpXoEHbnZBg/a6bOUF8fJx52OB/N2/eTFMU+ghs7GRWIl5z7bWOexwwYCB99dUs+umnnwzrwNlnn02xcTW4gdz/5qRJ9OPcubR7z27q378/9erV23E+3aAxIGLAo0SgX79+NPdH+9dncMKPpk4lKLhk6NevP73z7rtydaMrP/Xkk1Rebs29j03GxsbS0888W2tKaVhKXBEKWBPOPuecRoc3vSHvY0CLA97HMc2c+SUtX75Meab/PPkUgb2vD5SUlBjcVcWxj6TUZw5Pjinl9eSz3kNDw8KARzmBhrV136wWItD4ceOUJ7vkkkvpzDPPVLapKqFYnDVrFv3444+0bt0fBAsAIJB9C6AcHDRoMI0YMYJ69uqlGl6vup9//pm+/eYby9jEpES67777jTo4KE2e/IEhipimW/gv9GWu8Oqrr3H0VbBMqAvHFQOaCHgZ/RMmvEyHDh2ynaV1ejo9+OCDtnqniunTp9NLL46nnJwcWxdwAtu3bzf+Pv54Gp1xxhns+fcEWwcSbX3rWgEPxFmzvrIMg+UBROCrr2bSkyzmwC9BBOh/4DSGPxC6J/7zH4NQiX30sf9gQIsDXrwWGzdupI+nTbOdAYq8F9hUGBnl/J08cxA+R/b444/RE/ynIgBmP/F3LisIr7zyCnYwyhCr63UcHh5hG1dYWEjTpn1EDzERkwmA3HnGjM/olQkT5Gpd9iMMNBpOYOGC+XT4GHvshN+tCs8+p76eqB83dgx/09T+NWN4+rmrvX/ppRfpM+YC6gpZe/fSrbfcTJ98Op2i3CA2TvPDeqOCp596SlWtrIM786WXXUatBN8GZUddeVww0GiIgMod+Lhg9NhJlyxZTAsW2F2DO3ToSKNuvtmtpa1YsYLefacqHkAekJaWRldccaURKAQdwW+//Sp3oZ0cc/DqKxPogQcfsrW5WxEWZndeksfCHwEfzCwqKpKbjDKsIp9/PoNuv/0OZbuuPL4Y0OKAl/D/wfvvK2fOzMyg/fv2Kdvkylf4AVYBCMn0z2bQP266ia648kp64803DYKg6juNxRFTgahqr60uyMVn1uHA9PzzL9DiJUuNvzFjxlKwA+cw//f5tZ1Ktx8nDGgi4CXEl5aWKmeGWQ9BR7UBNO2LHSINH3r4IVuoMLwKVeHDWMecb7+t7XSO7YGBAY5t991/P11w4YVGkBIsFOdx9ON1116n7L9ly2Zlva48/hjQROA4XANo29cJAUCqJfz2q529Rz/4FJx44hDbECgZTx8+3FaPivnzPf8WRqzDyJGX2M43nC0TKoAyEVYDDf6HAU0EvHxNxLwA4qmgNHQFTkTCVd6D3r3VrsIbN25wdap6taWkpBIIgQyulH9O3JE8hy77FgONRjH4yiuv0qlDh7rE3liO0vvwwyku+3iysXv37nTTTf+ke+652zbt4sWLCY44w4YNs7WhIitrr7I+JTVVWY/KtJZpyrb9nOzF0xAUpH5/QCzQ0LAw0GiuWCDb3vHWdfXnSr719GWDWW7c+BcNf/4ePXsqp3+RnX9U8QTo7KRpj1DY7c3JIyLtNn20lbFeAP4GvgBYCTQ0LAw0GiLgb2gfPfo+SmevQICTaQwZiZx8AJzECFcsdXFxiRINsPXrh1OJGl3JGNBEwEu3AaL+TECoMKIlVTBx4quEmAAZkPRTBVkusgU5iRBOuQ5V8+u6pocBTQR8dM1vv0PtKIO4gneOJQgVl9KpkzrByB9r/xC7WY7XrllrKZsFp7nMdv3btDGgiYCPrv/AgQOVpj2c/v333rNlHBowcIByZcg4vH59TX5BsxPCeJH5WAWILtSgMeCEAU0EnDDjhXonbgBKQDnIBuJDamqNSCEuB1YOfIdABHATqmhF6Bb+cu65Yld9rDFgwYAmAhZ0eLcAO/5QBzPmF198Tps2bapeAExtN/3zpuqyeADz4ihumzfvF05Wspyef+45jhF4RexSfTxi5EjH1OfVnfRBk8aAJgI+vvy3OQTRwIQ3ftxYy2ouv/wKIzmHpfJYAYTgX7feStf/9TqaMmWyqgvBp+Duu+w+CsrOurLJYkATAR9fejgQOWUT+v333y0uvuAGXn55ArVv377Oq4yPj6fX+StFYkLSOk+iBzQJDGgicBwu82233+5otwc3IOYgQCbmyVM+pLPOOsvtlfbvP4CmffwJaauA2yhr0h195jaMN1Lnzp1tyG6d3tpW56qiHX83EOmtZIiOrj1LTzJ/G1C1hpQWKfJ0bpfbtW1LweytKIOrRB74vsA111zLnw9bLA8zPPsWLVpIQ4acVN2GjMQv/fdlWrZsKWdt/sjIHZAnfY8ROEFg0eVXXM56h9Oqx6oOEGykwkPz5vZ08dHRMcq+aWmtVFMbuFDNjc76k2hKlB33ygCWRX3jT3rct9p4FgBOYS9nDspmH4NyPk5g1h9fJNIPWeO5xr7ciSYCvsS2PpfGgB9iQOsE/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA5oI+BLb+lwaA36IAU0E/PCi6CVpDPgSA/8PDFBOMhhrSAAAAAAASUVORK5CYII=" alt="TH Köln, Technology Arts Sciences">
   </div>
-  <div class="cite"><b>Zitation:</b> Wolf, M. (2026): Was die Rechner rechnen. Rechner-Check Altersvorsorgedepot. ivwKöln, TH Köln, online: https://matthias-wolf-ivwkoeln.github.io/Rechnercheck/ (Stand 26. November 2026). Grundlage der Kennzahl: Wolf, M. (2026): Was die Förderung wirklich bringt. Die effektive Förderquote als Verbraucherschutzkennzahl für die geförderte private Altersvorsorge. Forschung am ivwKöln, Band 4/2026.</div>
+  <div class="cite"><b>Zitation:</b> Wolf, M. (2026): Was die Rechner rechnen. Rechner-Check Altersvorsorgedepot. ivwKöln, TH Köln, online: https://matthias-wolf-ivwkoeln.github.io/Rechnercheck/ (Stand 27. November 2026). Grundlage der Kennzahl: Wolf, M. (2026): Was die Förderung wirklich bringt. Die effektive Förderquote als Verbraucherschutzkennzahl für die geförderte private Altersvorsorge. Forschung am ivwKöln, Band 4/2026.</div>
   <p>Prof. Dr. Matthias Wolf, Professur für Altersvorsorge und Lebensversicherung, Institut für Versicherungswesen (ivwKöln), Technische Hochschule Köln, Gustav-Heinemann-Ufer 54, 50968 Köln. E-Mail: matthias.wolf@th-koeln.de</p>
-  <p>Eigene Prüfung und Berechnung. Die genannten Rechner, Marken und Medien gehören ihren Betreibern; die Bewertung bezieht sich auf die am Stichtag veröffentlichten Fassungen. Stand dieser Seite: 26. November 2026.</p>
+  <p>Eigene Prüfung und Berechnung. Die genannten Rechner, Marken und Medien gehören ihren Betreibern; die Bewertung bezieht sich auf die am Stichtag veröffentlichten Fassungen. Stand dieser Seite: 27. November 2026.</p>
 </div></footer>
 
 <script>
 (function(){
-  // ● = j (erfüllt), ○ = t (teilweise/nicht dokumentiert), – = n (nicht erfüllt). Reihenfolge: Spitzengruppe zuerst.
+  // ● = j (erfüllt), ○ = t (teilweise/nicht dokumentiert), – = n (nicht erfüllt). Bei gleichem Erfüllungsgrad gilt die Reihenfolge dieser Liste.
   var D=[
     ["biallo.de","Portal / Ratgeber","j j j j t j j j j","Kinderzulage bis zum 18. Geburtstag, als Vereinfachung dokumentiert. EFQ als Kopfzahl, Erstattung als Rückfluss, Pauschbetrag schaltbar, Basiszins 3,20 Prozent. Methodik der EFQ-Berechnung vom Verfasser geprüft."],
     ["Finanztip","Portal / Ratgeber","j j j j j t n j j","Über 470.000 Aufrufe. Gesetzliche Rente aus Einkommen und 40 Entgeltpunktjahren abgeleitet, Entnahme nach indexiertem Tarif. Pauschbetrag auf null gesetzt, ETF-Kosten fest 0,2 Prozent: mit 1.000 Euro Pauschbetrag sinkt der Vorsprung im Standardfall von 24 auf 15 Prozent, mit 1,0 Prozent Depotkosten auf 2."],
@@ -359,27 +409,34 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
     ["Beatvest","Anbieter / Vermittler","n t n t t n n n j","25 Prozent pauschal, Depot 1,0 gegen 0,2 Prozent voreingestellt."],
     ["Capitalo","Portal / Ratgeber","n t n n t t n n j","Gesamte Depotauszahlung in einem Schritt besteuert (Progressionsfehler zu Lasten des Depots), Vorabpauschale nicht gerechnet."],
     ["Parqet","Anbieter / Vermittler","n t n n t t n n j","Bruttokapital des Depots gegen Nettokapital des ETF: 79 Prozent „Vorteil“. Keine Kosten."],
-    ["Raisin","Anbieter / Vermittler","n n n n t n n n j","„866 Euro staatliche Zulagen“: 540 Euro Zulage plus 326 Euro Steuervorteil, der im Alter nachversteuert wird."]
+    ["Raisin","Anbieter / Vermittler","n n n n t n n n j","„866 Euro staatliche Zulagen“: 540 Euro Zulage plus 326 Euro Steuervorteil, der im Alter nachversteuert wird."],
+    ["Neufang Akademie","Portal / Ratgeber","n t t j j j n j j","Nachgetragen am 27. November 2026. Für die Steuerberatung gebaut: Grenzsteuersätze für Spar- und Rentenphase werden eingegeben (voreingestellt 42 und 25 Prozent), kein Tarif. Die Steuererstattung wird als Summe ohne Verzinsung addiert. Kosten beider Wege getrennt (0,5 gegen 0,2 Prozent), Vorabpauschale mit Basiszins 3,2 Prozent, Kinderzulage nach Jahren je Kind."],
+    ["Zukunftsrechner.de","Portal / Ratgeber","n t j n j t n j j","Nachgetragen am 27. November 2026. Steuersatz im Alter als Eingabe, voreingestellt 20 Prozent. Steuererstattung wird in der Voreinstellung mitangelegt, Kinderzulage nach Jahren Kindergeld je Kind. ETF-Depot ohne Vorabpauschale und Pauschbetrag, Kosten fest 0,2 Prozent. Zeigt den Steuersatz im Alter, ab dem das ETF-Depot vorn liegt."],
+    ["AVD Anbieter Vergleich","Portal / Ratgeber","t t n t j t n j j","altersvorsorgedepot-anbieter-vergleich.de, nachgetragen am 27. November 2026. Methodik mit Formeln dokumentiert. Steuersatz im Alter als Faustformel: 55 Prozent des heutigen Grenzsteuersatzes, mindestens 14 und höchstens 30 Prozent, auf das gesamte Kapital. Der Steuervorteil wird ausgewiesen, fließt aber nicht in den Vergleich. Vorabpauschale pauschal als 0,4 Punkte Renditeabschlag, Kinderzulage je Kind bis 25."],
+    ["DieFinanzchecker","Anbieter / Vermittler","n t j t j n n j j","Nachgetragen am 27. November 2026. 25 Prozent pauschal im Alter. Steuervorteil nach Einkommensstufen (21 bis 42 Prozent) und mitangelegt, Kinderzulage wahlweise bis 18 oder 25. Rendite 6 Prozent und Kosten 0,7 Prozent fest für beide Wege, Vorabpauschale mit Basiszins 2,55 Prozent."],
+    ["Telepolis (heise)","Medium","n n n n t t n j j","Nachgetragen am 27. November 2026. Fragt das Einkommen nicht ab, damit keine Günstigerprüfung und kein Steuervorteil; so deklariert. Steuersatz im Alter wählbar, voreingestellt 20 Prozent. Kindergeld voreingestellt bis 18, wählbar bis 25. ETF-Depot ohne Vorabpauschale und Pauschbetrag, Kosten fest 0,2 Prozent. Auszahlphase mit der Sparrendite von 3 bis 7 Prozent."],
+    ["Goldesel","Portal / Ratgeber","n n n t n t n t j","Nachgetragen am 27. November 2026. Die Seite nennt eine Günstigerprüfung aus dem Bruttoeinkommen; im ausgelieferten Rechenkern wird das Einkommen nicht verwendet, es gibt weder Sonderausgabenabzug noch Steuererstattung. Die Kinderzulage läuft über die gesamte Spardauer. Auszahlung pauschal mit 25 Prozent besteuert, Vorabpauschale mit Basiszins 2,55 Prozent, ein Kostensatz für beide Wege. „Effektive Förderquote“ heißt hier Zulagen geteilt durch Eigenbeitrag."],
+    ["covago.de","Anbieter / Vermittler","n n n n n n n t j","Nachgetragen am 27. November 2026. Bruttorechner: Zulagen, Förderquote und Kapital bei Renteneintritt, ohne Steuervorteil, Kosten, Auszahlphase und ETF-Vergleich, so deklariert. Die Kinderzulage läuft über die gesamte Spardauer. Förderquoten bis 250 Prozent bei Minimalbeiträgen mit zwei Kindern."]
   ];
   var rows=D.map(function(r,i){var c=r[2].split(" ");var s=c.reduce(function(a,x){return a+(x==="j"?1:x==="t"?.5:0)},0);return{name:r[0],art:r[1],c:c,score:s,note:r[3],i:i}});
   var tb=document.querySelector("#mt tbody"),q=document.getElementById("q"),art=document.getElementById("art");
-  var sort="paper",open={};
-  var btns={paper:document.getElementById("s-paper"),score:document.getElementById("s-score"),name:document.getElementById("s-name")};
+  var sort="score",open={},cnt=document.getElementById("cnt");
+  var btns={score:document.getElementById("s-score"),name:document.getElementById("s-name")};
   function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function fmt(n){return (Math.round(n*10)/10).toString().replace(".",",")}
   function render(){
     var f=q.value.trim().toLowerCase(),a=art.value;
-    var list=rows.filter(function(r){return(!f||r.name.toLowerCase().indexOf(f)>=0||r.art.toLowerCase().indexOf(f)>=0)&&(!a||r.art===a)});
-    if(sort==="score")list.sort(function(x,y){return y.score-x.score||x.i-y.i});
-    else if(sort==="name")list.sort(function(x,y){return x.name.localeCompare(y.name,"de")});
-    else list.sort(function(x,y){return x.i-y.i});
+    var list=rows.filter(function(r){return(!f||r.name.toLowerCase().indexOf(f)>=0||r.art.toLowerCase().indexOf(f)>=0||r.note.toLowerCase().indexOf(f)>=0)&&(!a||r.art===a)});
+    if(sort==="name")list.sort(function(x,y){return x.name.localeCompare(y.name,"de")});
+    else list.sort(function(x,y){return y.score-x.score||x.i-y.i});
+    cnt.textContent=list.length===rows.length?rows.length+" Rechner":list.length+" von "+rows.length+" Rechnern";
     var h="";
     list.forEach(function(r){
       var nm=r.note?'<button type="button" class="notebtn" data-i="'+r.i+'" aria-expanded="'+(open[r.i]?"true":"false")+'">'+esc(r.name)+'</button>':esc(r.name);
-      h+="<tr><td>"+nm+"</td><td>"+esc(r.art)+"</td>";
+      h+='<tr><td class="nm">'+nm+"</td><td>"+esc(r.art)+"</td>";
       r.c.forEach(function(x){h+='<td><i class="dot '+x+'" aria-label="'+(x==="j"?"erfüllt":x==="t"?"teilweise":"nicht erfüllt")+'"></i></td>'});
       h+='<td class="score">'+fmt(r.score)+' <small>/ 9</small></td></tr>';
-      if(r.note&&open[r.i])h+='<tr class="note"><td colspan="12">'+esc(r.note)+"</td></tr>";
+      if(r.note&&open[r.i])h+='<tr class="note"><td colspan="12"><div>'+esc(r.note)+"</div></td></tr>";
     });
     if(!list.length)h='<tr><td colspan="12" style="text-align:left;color:var(--muted)">Kein Rechner passt zur Suche.</td></tr>';
     tb.innerHTML=h;
@@ -390,6 +447,33 @@ footer .cite{background:var(--surface);padding:14px 18px;max-width:80ch;margin:0
   try{var s=localStorage.getItem("rc-sort");if(s&&btns[s]){sort=s;Object.keys(btns).forEach(function(j){btns[j].setAttribute("aria-pressed",j===s?"true":"false")})}}catch(e){}
   Object.keys(btns).forEach(function(k){btns[k].addEventListener("click",function(){try{localStorage.setItem("rc-sort",k)}catch(e){}})});
   render();
+
+  // Hell/Dunkel: folgt dem System, bis der Schalter eine Wahl setzt; die Wahl des Systemwerts hebt sie wieder auf
+  var root=document.documentElement,tg=document.getElementById("theme"),mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function sys(){return mq&&mq.matches?"dark":"light"}
+  function cur(){var t=root.getAttribute("data-theme");return t==="dark"||t==="light"?t:sys()}
+  function paint(){var d=cur()==="dark";tg.setAttribute("data-d",d?"1":"0");tg.setAttribute("aria-label",d?"Helles Design einschalten":"Dunkles Design einschalten");tg.querySelector("span").textContent=d?"Hell":"Dunkel"}
+  tg.addEventListener("click",function(){
+    var n=cur()==="dark"?"light":"dark";
+    if(n===sys()){root.removeAttribute("data-theme");try{localStorage.removeItem("rc-theme")}catch(e){}}
+    else{root.setAttribute("data-theme",n);try{localStorage.setItem("rc-theme",n)}catch(e){}}
+    paint();
+  });
+  if(mq&&mq.addEventListener)mq.addEventListener("change",paint);
+  paint();
+
+  // Navigation: aktuellen Abschnitt markieren
+  var box=document.querySelector("nav.toc .links"),links=[].slice.call(box.querySelectorAll("a")),map={};
+  links.forEach(function(a){map[a.getAttribute("href").slice(1)]=a});
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting||!map[e.target.id])return;
+      links.forEach(function(a){a.removeAttribute("aria-current")});
+      var a=map[e.target.id];a.setAttribute("aria-current","true");
+      box.scrollLeft=Math.max(0,a.offsetLeft-box.offsetLeft-16);
+    })},{rootMargin:"-15% 0px -80% 0px"});
+    [].forEach.call(document.querySelectorAll("section[id]"),function(x){io.observe(x)});
+  }
 
   // F.A.S.-Beispiel unter alternativen Annahmen (Nachbau): Depot, ETF in Euro/Monat, Vorsprung in Prozent
   var F=[
